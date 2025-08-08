@@ -63,32 +63,45 @@ function CoursesContent() {
 
     // Filter by search term
     if (searchTerm) {
-      filtered = filtered.filter(course =>
-        course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        course.instructor.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      filtered = filtered.filter(course => {
+        const title = course.title || '';
+        const description = course.description || course.shortDescription || '';
+        const instructor = course.instructor?.name || course.instructor || '';
+        
+        return title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+               description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+               instructor.toLowerCase().includes(searchTerm.toLowerCase());
+      });
     }
 
     // Filter by category
     if (selectedCategory !== "all") {
-      filtered = filtered.filter(course => course.category === selectedCategory);
+      filtered = filtered.filter(course => course.category && course.category === selectedCategory);
     }
 
     // Filter by price range
     if (priceRange !== "all") {
       switch (priceRange) {
         case "free":
-          filtered = filtered.filter(course => course.price === 0);
+          filtered = filtered.filter(course => (course.price || 0) === 0);
           break;
         case "under-1000":
-          filtered = filtered.filter(course => course.price > 0 && course.price < 1000);
+          filtered = filtered.filter(course => {
+            const price = course.price || 0;
+            return price > 0 && price < 1000;
+          });
           break;
         case "1000-5000":
-          filtered = filtered.filter(course => course.price >= 1000 && course.price <= 5000);
+          filtered = filtered.filter(course => {
+            const price = course.price || 0;
+            return price >= 1000 && price <= 5000;
+          });
           break;
         case "above-5000":
-          filtered = filtered.filter(course => course.price > 5000);
+          filtered = filtered.filter(course => {
+            const price = course.price || 0;
+            return price > 5000;
+          });
           break;
       }
     }
